@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="eia_petroleum.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="806"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="petroleum_stocks" custom_title="0" dock_id="1" table="4,16:mainpetroleum_stocks"/><dock_state state="000000ff00000000fd00000001000000020000012400000266fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000000001240000012400ffffff000001240000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings><table schema="main" name="petroleum_stocks" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort/><column_widths><column index="1" value="156"/><column index="2" value="102"/><column index="3" value="97"/><column index="4" value="99"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table></browse_table_settings></tab_browse><tab_sql><sql name="SQL 1*">SELECT
+    DATE(curr.week_date) AS Date,
+    curr.crude_oil_stocks AS crude_this_week,
+    prev.crude_oil_stocks AS crude_last_week,
+    curr.crude_oil_stocks - prev.crude_oil_stocks AS crude_change,
+    curr.gasoline_stocks AS gasoline_this_week,
+    prev.gasoline_stocks AS gasoline_last_week,
+    curr.gasoline_stocks - prev.gasoline_stocks AS gasoline_change,
+    curr.distillate_stocks AS distillate_this_week,
+    prev.distillate_stocks AS distillate_last_week,
+    curr.distillate_stocks - prev.distillate_stocks AS distillate_change,
+    curr.refinery_utilization,
+    CASE
+        WHEN (curr.crude_oil_stocks - prev.crude_oil_stocks) &lt; 0
+             AND (curr.gasoline_stocks - prev.gasoline_stocks) &gt; 0
+             AND (curr.distillate_stocks - prev.distillate_stocks) &gt; 0
+             AND curr.refinery_utilization &gt; (89.9 + 4.6)
+        THEN 'Heavy refinery run'
+        WHEN (curr.crude_oil_stocks - prev.crude_oil_stocks) &gt; 0
+             AND (curr.gasoline_stocks - prev.gasoline_stocks) &lt; 0
+             AND (curr.distillate_stocks - prev.distillate_stocks) &lt; 0
+             AND curr.refinery_utilization &lt; (89.9 - 4.6)
+        THEN 'Weak refinery run'
+        ELSE 'Normal'
+    END AS refinery_signal
+FROM petroleum_stocks curr
+JOIN petroleum_stocks prev
+    ON DATE(curr.week_date) = DATE(prev.week_date, '+7 days')
+ORDER BY curr.week_date DESC;</sql><current_tab id="0"/></tab_sql></sqlb_project>
